@@ -1,80 +1,130 @@
-# ChikoChikoMachine v2
+# ChikoChikoMachine
 
-An enhanced ImageJ macro for manual cell tracking in timelapse images.
+A Fiji/ImageJ tool for **cell-centered tracking, review, measurement and cropping**
+of time-lapse images.
+
+Track a moving cell across frames and generate a cropped movie where the cell of
+interest is always centered — then measure its shape and intensity over time.
+
+The current release is a **Fiji plugin** with a graphical control panel
+(multi-cell tracking, multichannel support, live parameter adjustment). The
+original ImageJ **macro** version is preserved under [`legacy/`](legacy/).
+
+![Control panel](docs/control_panel.png)
+
+---
 
 ## Features
 
-- **Shape Detection Mode**: Automatically detects object contours at click position using the Wand tool
-- **Oval ROI Mode**: Classic mode that creates circular ROIs centered at click position
-- **Auto Bit-Depth Handling**: Automatically adjusts Wand tolerance for 8-bit, 16-bit, and 32-bit images
-- **Centroid Calculation**: Calculates and displays the centroid of detected objects
-- **Auto Slice Advancement**: Automatically moves to the next slice after each click
+- **Non-modal control panel** — adjust parameters and switch operations without restarting.
+- **Tracking channel selection** — for multichannel hyperstacks, pick which channel drives detection; intensity can be measured on all channels.
+- **Three tracking modes**
+  - *Auto-track*: click the cell once on the first frame → all frames tracked.
+  - *Semi-auto*: click each frame → nearest cell centroid auto-detected.
+  - *Manual*: click position = ROI center (no detection).
+- **Multi-cell tracking** — several cells, each with its own colored track and ID.
+- **Track-path overlay**, **Undo last point**, **settings persistence**.
+- **Review & Fix** — step through points; right = OK, left = fix at click, Shift+right = end.
+- **Measure & Export** — per-frame cell outline → shape (Area, Perimeter, Circularity, AspectRatio, Roundness, Solidity, Feret, MinFeret) and intensity (Mean, StdDev, Min, Max, IntDen) into a Results table.
+- **Crop movie** — cell-centered output, all channels preserved.
+- **ROI Manager sync** — push tracks to / load tracks from the ROI Manager.
 
-## Installation
+---
 
-1. Download `ChikoChikoMachine_v2.ijm`
-2. Place it in your ImageJ/Fiji plugins folder, or
-3. Open it directly via `Plugins > Macros > Run...`
+## Install
 
-## Usage
+**From a release jar.** Download `ChikoChikoMachine_v3.jar` from the
+[Releases](https://github.com/yugo8849/Chikochiko_machine/releases) page, drop it into
+`Fiji.app/plugins/`, and restart Fiji. The commands appear under
+`Plugins > Tracking > ChikoChikoMachine v3`.
 
-1. Open a timelapse image stack in ImageJ/Fiji
-   - For multi-channel images, use `Image > Color > Split Channels` first
-2. Run the macro
-3. Configure settings in the dialog:
-   - **Detection mode**: Shape detection or Oval ROI
-   - **Wand tolerance**: Sensitivity for object detection (0-100%)
-   - **Oval ROI radius**: Size of circular ROI in classic mode
-   - **Auto-advance**: Automatically move to next slice
-   - **Mark position**: Draw marker at click/centroid position
-4. **Left-click** on objects to create ROIs
-5. **Right-click** to exit the macro
+> Built for Java 8 bytecode, compatible with the Java 8 runtime that Fiji ships with.
 
-## Settings
+---
 
-| Parameter | Description | Default |
-|-----------|-------------|---------|
-| Wand tolerance | Object detection sensitivity (% of intensity range) | 10% |
-| Oval ROI radius | Radius for circular ROI mode (pixels) | 40 |
-| Auto-advance | Move to next slice after click | On |
-| Mark position | Draw marker at detected position | On |
+## Quick start
 
-## Tips
+1. Open a time-lapse stack or hyperstack.
+2. Launch the plugin; select the **Image** and (for multichannel) the **Tracking channel**.
+3. Choose a tracking mode and click **Start / New cell**.
+4. Click the cell on the image (right-click finishes a cell).
+5. Use **Add another cell** for more cells, **Review & Fix** to correct errors,
+   then **Measure & Export** and/or **Crop movie**.
 
-### For Shape Detection Mode
-- Adjust **Wand tolerance** based on your image contrast:
-  - Lower values (5-10%): For high-contrast images
-  - Higher values (15-25%): For low-contrast images
-- Pre-processing can improve detection:
-  - `Process > Enhance Contrast`
-  - `Process > Filters > Gaussian Blur`
-  - `Image > Adjust > Threshold` (for binary segmentation)
+### 日本語クイックスタート
 
-### Saving Results
-- Save ROIs: `ROI Manager > More > Save`
-- Measure ROIs: `ROI Manager > Measure`
-- Export measurements as CSV for further analysis
+1. 時間経過スタック／ハイパースタックを開く
+2. プラグイン起動 → **Image** と（マルチチャンネルなら）**Tracking channel** を選択
+3. モードを選んで **Start / New cell** をクリック
+4. 画像上で細胞をクリック（右クリックで1細胞の追跡終了）
+5. 複数細胞は **Add another cell**、誤検出は **Review & Fix** で修正、
+   その後 **Measure & Export** や **Crop movie** を実行
 
-## Requirements
+パラメータの目安：
+- **Crop size** … 出力動画のサイズ
+- **Cell diameter** … 細胞のおよその直径
+- **Max displacement** … 1フレームの最大移動量（速い細胞は大きめ、密なら小さめ）
+- **Appearance** … 蛍光は Bright、明視野は Dark
 
-- ImageJ 1.53+ or Fiji
+詳細は [`docs/manual_ja.docx`](docs/manual_ja.docx) を参照。
+
+---
+
+## Build from source
+
+### Maven (recommended)
+
+```bash
+mvn clean package
+# -> target/ChikoChikoMachine_v3-3.0.0.jar
+```
+
+### Plain javac (no Maven)
+
+```bash
+./build.sh /path/to/Fiji.app/jars/ij-1.54x.jar
+# -> ChikoChikoMachine_v3.jar
+```
+
+---
+
+## Project layout
+
+```
+.
+├── src/main/java/com/chikochiko/   plugin source
+│   ├── core/      Settings, CellDetector, TrackModel, ImageAccess, OverlayRenderer
+│   ├── engine/    Tracking / Review / Measure / Crop engines
+│   └── ui/        ControlPanel (the GUI hub)
+├── dist/          prebuilt JAR (ready to drop into Fiji)
+├── docs/          screenshot + Japanese manual
+├── legacy/        original ImageJ macro version
+├── pom.xml        Maven build
+└── build.sh       Maven-free build
+```
+
+---
+
+## ROI naming
+
+ROIs pushed to the ROI Manager are named:
+
+```
+C01_T0001_X0123_Y0456
+ │    │     │     └ centroid Y
+ │    │     └ centroid X
+ │    └ frame (time index)
+ └ cell id
+```
+
+Legacy macro names (`S0001_C123_456` / `T0001_C123_456`) are also recognized when loading.
+
+---
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) file for details.
+MIT — see [LICENSE](LICENSE).
 
 ## Author
 
-Yuhei Goto
-
-## Changelog
-
-### v2.0
-- Added shape detection mode using Wand tool
-- Added automatic bit-depth detection and tolerance scaling
-- Added centroid calculation and display
-- Added configuration dialog
-- Added status bar feedback
-
-### v1.0
-- Initial release with basic oval ROI creation
+Yuhei Goto ([@yugo8849](https://github.com/yugo8849)), Kyoto University.

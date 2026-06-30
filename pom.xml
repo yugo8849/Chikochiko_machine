@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        ChikoChikoMachine v3 — Fiji/ImageJ plugin
+        Build:   mvn clean package
+        Install: copy target/ChikoChikoMachine_v3-3.0.0.jar into Fiji.app/plugins/
+                 (or use Plugins > Install... in Fiji)
+    -->
+
+    <parent>
+        <groupId>org.scijava</groupId>
+        <artifactId>pom-scijava</artifactId>
+        <version>37.0.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.chikochiko</groupId>
+    <artifactId>ChikoChikoMachine_v3</artifactId>
+    <version>3.0.0</version>
+    <packaging>jar</packaging>
+
+    <name>ChikoChikoMachine v3</name>
+    <description>Cell-centered tracking, review, measurement and crop for ImageJ/Fiji.</description>
+    <url>https://github.com/yugo8849/Chikochiko_machine</url>
+    <inceptionYear>2026</inceptionYear>
+
+    <organization>
+        <name>Kyoto University</name>
+    </organization>
+
+    <licenses>
+        <license>
+            <name>MIT</name>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <id>yugo8849</id>
+            <name>Yuhei Goto</name>
+        </developer>
+    </developers>
+
+    <contributors>
+        <contributor><name>Yuhei Goto</name></contributor>
+    </contributors>
+
+    <mailingLists>
+        <mailingList><name>ImageJ Forum</name><archive>https://forum.image.sc/</archive></mailingList>
+    </mailingLists>
+
+    <scm>
+        <connection>scm:git:https://github.com/yugo8849/Chikochiko_machine</connection>
+        <developerConnection>scm:git:git@github.com:yugo8849/Chikochiko_machine</developerConnection>
+        <tag>HEAD</tag>
+        <url>https://github.com/yugo8849/Chikochiko_machine</url>
+    </scm>
+
+    <issueManagement>
+        <system>GitHub Issues</system>
+        <url>https://github.com/yugo8849/Chikochiko_machine/issues</url>
+    </issueManagement>
+
+    <ciManagement>
+        <system>none</system>
+    </ciManagement>
+
+    <properties>
+        <main-class>com.chikochiko.ChikoChikoMachine_</main-class>
+        <license.licenseName>mit</license.licenseName>
+        <license.copyrightOwners>Yuhei Goto</license.copyrightOwners>
+        <!-- Fiji ships with Java 8; target Java 8 bytecode for compatibility -->
+        <maven.compiler.release>8</maven.compiler.release>
+        <scijava.jvm.version>8</scijava.jvm.version>
+        <!-- Plugin uses only ImageJ1 API; no extra repos needed beyond scijava -->
+    </properties>
+
+    <repositories>
+        <repository>
+            <id>scijava.public</id>
+            <url>https://maven.scijava.org/content/groups/public</url>
+        </repository>
+    </repositories>
+
+    <dependencies>
+        <dependency>
+            <groupId>net.imagej</groupId>
+            <artifactId>ij</artifactId>
+            <!-- version managed by pom-scijava -->
+        </dependency>
+    </dependencies>
+</project>
